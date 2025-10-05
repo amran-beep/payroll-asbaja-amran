@@ -1,0 +1,2488 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Absensi & Penggajian CV Asbaja</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .success-animation {
+            animation: successPulse 0.5s ease-out;
+        }
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .tab-active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .tab-inactive {
+            background-color: #f3f4f6;
+            color: #6b7280;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+        }
+        .print-only { display: none; }
+
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen font-sans">
+
+
+    <!-- Main Application -->
+    <div id="mainApp" class="container mx-auto px-4 py-8 max-w-7xl">
+        <!-- Header -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800">CV ASBAJA</h1>
+                    <p class="text-gray-600 mt-1">Sistem Absensi & Penggajian Karyawan</p>
+                </div>
+                <div class="text-right">
+                    <div class="text-xs text-gray-400 mb-2">App: Created by Amran</div>
+                    <div class="text-lg font-semibold text-gray-700" id="currentDate"></div>
+                    <div class="text-2xl font-bold text-blue-600" id="currentTime"></div>
+                    <div class="text-xs text-gray-500 mt-1" id="lastSavedInfo">Data tersimpan otomatis</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="bg-white rounded-xl shadow-lg mb-8">
+            <div class="flex flex-wrap border-b">
+                <button onclick="showTab('absensi')" id="tab-absensi" class="px-6 py-4 font-medium rounded-tl-xl tab-active">
+                    📋 Absensi
+                </button>
+                <button onclick="showTab('karyawan')" id="tab-karyawan" class="px-6 py-4 font-medium tab-inactive">
+                    👥 Data Karyawan
+                </button>
+                <button onclick="showTab('laporan')" id="tab-laporan" class="px-6 py-4 font-medium tab-inactive">
+                    📊 Laporan Absensi
+                </button>
+                <button onclick="showTab('gaji')" id="tab-gaji" class="px-6 py-4 font-medium tab-inactive">
+                    💰 Slip Gaji
+                </button>
+                <button onclick="showTab('kasbon')" id="tab-kasbon" class="px-6 py-4 font-medium tab-inactive">
+                    💳 Kasbon
+                </button>
+                <button onclick="showTab('rekap-gaji')" id="tab-rekap-gaji" class="px-6 py-4 font-medium tab-inactive">
+                    📈 Rekap Gaji
+                </button>
+                <button onclick="showTab('login-karyawan')" id="tab-login-karyawan" class="px-6 py-4 font-medium rounded-tr-xl tab-inactive">
+                    🔗 Login Karyawan
+                </button>
+            </div>
+
+            <!-- Tab Content: Absensi -->
+            <div id="content-absensi" class="p-6">
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- Form Absensi -->
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">⏰ Absen Masuk/Pulang</h3>
+                        
+                        <form id="attendanceForm" class="space-y-4">
+                            <div id="employeeSelectDiv">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Karyawan</label>
+                                <select id="employeeSelectAttendance" required 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                    <option value="">Pilih Karyawan</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Jam Masuk Manual</label>
+                                    <input type="time" id="manualClockIn" 
+                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Jam Pulang Manual</label>
+                                    <input type="time" id="manualClockOut" 
+                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <button type="button" onclick="clockIn()" 
+                                        class="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                                    🟢 Masuk
+                                </button>
+                                <button type="button" onclick="clockOut()" 
+                                        class="bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                                    🔴 Pulang
+                                </button>
+                            </div>
+                        </form>
+
+                        <div id="attendanceMessage" class="hidden mt-4 p-4 rounded-lg"></div>
+                    </div>
+
+                    <!-- Absensi Hari Ini -->
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">📅 Absensi Hari Ini</h3>
+                        <div id="todayAttendance" class="space-y-3">
+                            <p class="text-gray-500 text-center py-8">Belum ada absensi hari ini</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Content: Data Karyawan -->
+            <div id="content-karyawan" class="p-6 hidden">
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- Form Tambah Karyawan -->
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">➕ Tambah/Edit Karyawan</h3>
+                        
+                        <form id="employeeForm" class="space-y-4">
+                            <input type="hidden" id="editEmployeeId">
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap</label>
+                                <input type="text" id="employeeName" required 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                       placeholder="Nama lengkap karyawan">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Divisi</label>
+                                <div class="flex gap-2">
+                                    <select id="employeeDivision" required 
+                                            class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                        <option value="">Pilih Divisi</option>
+                                    </select>
+                                    <button type="button" onclick="showDivisionModal()" 
+                                            class="px-4 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg">
+                                        ➕
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Jam Masuk</label>
+                                    <input type="time" id="workStartTime" required value="08:00"
+                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Jam Pulang</label>
+                                    <input type="time" id="workEndTime" required value="17:00"
+                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Gaji Pokok (Rp)</label>
+                                <input type="number" id="basicSalary" required min="0"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                       placeholder="3000000">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <button type="submit" 
+                                        class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                                    💾 Simpan
+                                </button>
+                                <button type="button" onclick="resetEmployeeForm()" 
+                                        class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                                    🔄 Reset
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Daftar Karyawan -->
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">👥 Daftar Karyawan</h3>
+                        <div id="employeeList" class="space-y-3">
+                            <p class="text-gray-500 text-center py-8">Belum ada data karyawan</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Content: Laporan Absensi -->
+            <div id="content-laporan" class="p-6 hidden">
+                <div class="mb-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">📊 Laporan Absensi Bulanan</h3>
+                    <div class="flex gap-4 mb-4">
+                        <select id="reportMonth" class="px-4 py-2 border border-gray-300 rounded-lg">
+                            <option value="">Pilih Bulan</option>
+                        </select>
+                        <select id="reportEmployee" class="px-4 py-2 border border-gray-300 rounded-lg">
+                            <option value="">Semua Karyawan</option>
+                        </select>
+                        <button onclick="generateReport()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg">
+                            📋 Buat Laporan
+                        </button>
+                    </div>
+                </div>
+                <div id="reportContent" class="bg-white rounded-lg p-6">
+                    <p class="text-gray-500 text-center py-8">Pilih bulan dan klik "Buat Laporan"</p>
+                </div>
+            </div>
+
+            <!-- Tab Content: Slip Gaji -->
+            <div id="content-gaji" class="p-6 hidden">
+                <div class="grid lg:grid-cols-3 gap-8 mb-6">
+                    <!-- Salary Settings -->
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">⚙️ Setting Gaji</h3>
+                        <form id="salarySettingsForm" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Karyawan</label>
+                                <select id="settingsEmployee" required 
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                    <option value="">Pilih Karyawan</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Bulan</label>
+                                <select id="settingsMonth" required 
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                    <option value="">Pilih Bulan</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Hari Hadir Tanpa Absen (Rp)</label>
+                                <input type="number" id="manualAttendanceDays" min="0" value="0"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                       placeholder="0">
+                                <p class="text-xs text-gray-500 mt-1">Nilai rupiah untuk hari kerja tanpa record absen</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Insentif (Rp)</label>
+                                <input type="number" id="additionalAllowance" min="0" value="0"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                       placeholder="0">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Pot. Tanggungan (Rp)</label>
+                                <input type="number" id="otherDeductions" min="0" value="0"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                       placeholder="0">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Keterangan</label>
+                                <textarea id="salaryNotes" rows="2"
+                                          class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                          placeholder="Catatan tambahan"></textarea>
+                            </div>
+
+                            <button type="submit" 
+                                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                                💾 Simpan Setting
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Generate Slip -->
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">💰 Buat Slip Gaji</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Karyawan</label>
+                                <select id="salaryEmployee" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                                    <option value="">Pilih Karyawan</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Bulan</label>
+                                <select id="salaryMonth" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                                    <option value="">Pilih Bulan</option>
+                                </select>
+                            </div>
+                            <button onclick="generateSalarySlip()" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg">
+                                💰 Buat Slip Gaji
+                            </button>
+                        </div>
+
+                        <!-- Saved Settings Display -->
+                        <div id="savedSettingsDisplay" class="mt-6 hidden">
+                            <h4 class="font-semibold text-gray-700 mb-2">Setting Tersimpan:</h4>
+                            <div id="settingsInfo" class="text-sm text-gray-600 bg-white p-3 rounded border">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">📊 Ringkasan</h3>
+                        <div id="salaryQuickStats" class="space-y-3">
+                            <p class="text-gray-500 text-center py-8">Pilih karyawan untuk melihat ringkasan</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="salarySlipContent" class="bg-white rounded-lg p-6">
+                    <p class="text-gray-500 text-center py-8">Pilih karyawan dan bulan untuk membuat slip gaji</p>
+                </div>
+            </div>
+
+            <!-- Tab Content: Kasbon -->
+            <div id="content-kasbon" class="p-6 hidden">
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- Form Kasbon -->
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">💳 Input Kasbon</h3>
+                        
+                        <form id="kasbonForm" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Karyawan</label>
+                                <select id="kasbonEmployee" required 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                    <option value="">Pilih Karyawan</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Kasbon (Rp)</label>
+                                <input type="number" id="kasbonAmount" required min="0"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                       placeholder="500000">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Keterangan</label>
+                                <textarea id="kasbonNotes" rows="3"
+                                          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                          placeholder="Keperluan kasbon"></textarea>
+                            </div>
+
+                            <button type="submit" 
+                                    class="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                                💳 Catat Kasbon
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Daftar Kasbon -->
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">📋 Daftar Kasbon</h3>
+                        <div id="kasbonList" class="space-y-3">
+                            <p class="text-gray-500 text-center py-8">Belum ada data kasbon</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Content: Rekap Gaji -->
+            <div id="content-rekap-gaji" class="p-6 hidden">
+                <div class="mb-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">📈 Rekap Laporan Gaji</h3>
+                    <div class="flex gap-4 mb-4">
+                        <select id="rekapMonth" class="px-4 py-2 border border-gray-300 rounded-lg">
+                            <option value="">Pilih Bulan</option>
+                        </select>
+                        <button onclick="generateSalaryReport()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg">
+                            📊 Buat Rekap Gaji
+                        </button>
+                    </div>
+                </div>
+                <div id="salaryReportContent" class="bg-white rounded-lg p-6">
+                    <p class="text-gray-500 text-center py-8">Pilih bulan dan klik "Buat Rekap Gaji"</p>
+                </div>
+            </div>
+
+            <!-- Tab Content: Login Karyawan -->
+            <div id="content-login-karyawan" class="p-6 hidden">
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- Generate Login Link -->
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">🔗 Buat Link Login Karyawan</h3>
+                        
+                        <form id="loginLinkForm" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Karyawan</label>
+                                <select id="loginEmployee" required 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                    <option value="">Pilih Karyawan</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Nomor WhatsApp</label>
+                                <input type="tel" id="employeeWhatsApp" required 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                       placeholder="628123456789">
+                                <p class="text-xs text-gray-500 mt-1">Format: 628123456789 (tanpa +)</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Masa Berlaku Link</label>
+                                <select id="linkExpiry" required 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                    <option value="24">24 Jam</option>
+                                    <option value="72">3 Hari</option>
+                                    <option value="168" selected>7 Hari</option>
+                                    <option value="720">30 Hari</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" 
+                                    class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                                📱 Buat & Kirim Link WhatsApp
+                            </button>
+                        </form>
+
+                        <div id="generatedLink" class="hidden mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                            <h4 class="font-semibold text-blue-800 mb-2">Link Login Berhasil Dibuat:</h4>
+                            <div class="bg-white p-3 rounded border text-sm font-mono break-all" id="linkUrl"></div>
+                            <div class="flex gap-2 mt-3">
+                                <button onclick="copyLoginLink()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm">
+                                    📋 Salin Link
+                                </button>
+                                <button onclick="sendWhatsApp()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded text-sm">
+                                    📱 Kirim WhatsApp
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Login Links -->
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">🔑 Link Login Aktif</h3>
+                        <div id="activeLoginLinks" class="space-y-3">
+                            <p class="text-gray-500 text-center py-8">Belum ada link login aktif</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Division Modal -->
+    <div id="divisionModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg p-6 w-96 max-w-90vw">
+            <h3 class="text-lg font-bold text-gray-800 mb-4">🏢 Kelola Divisi</h3>
+            
+            <!-- Add Division Form -->
+            <form id="divisionForm" class="mb-6">
+                <div class="flex gap-2">
+                    <input type="text" id="divisionName" required 
+                           class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                           placeholder="Nama divisi baru">
+                    <button type="submit" 
+                            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg">
+                        ➕ Tambah
+                    </button>
+                </div>
+            </form>
+
+            <!-- Division List -->
+            <div class="mb-4">
+                <h4 class="font-semibold text-gray-700 mb-2">Daftar Divisi:</h4>
+                <div id="divisionList" class="space-y-2 max-h-40 overflow-y-auto">
+                    <p class="text-gray-500 text-sm">Belum ada divisi</p>
+                </div>
+            </div>
+
+            <!-- Close Button -->
+            <div class="flex justify-end">
+                <button onclick="hideDivisionModal()" 
+                        class="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database structure with automatic browser storage
+        let employees = [];
+        let attendanceRecords = [];
+        let kasbonRecords = [];
+        let divisions = [];
+        let salarySettings = [];
+        let loginLinks = [];
+        let employeeId = 1;
+        let attendanceId = 1;
+        let kasbonId = 1;
+        let divisionId = 1;
+        let salarySettingId = 1;
+        let loginLinkId = 1;
+
+
+
+        // Constants
+        const OVERTIME_RATE_PER_MINUTE = 10000 / 60;
+        const LATE_DEDUCTION_PER_MINUTE = 500;
+
+        // Auto-save function - saves all data to browser storage
+        function autoSave() {
+            try {
+                localStorage.setItem('asbaja_employees', JSON.stringify(employees));
+                localStorage.setItem('asbaja_attendanceRecords', JSON.stringify(attendanceRecords));
+                localStorage.setItem('asbaja_kasbonRecords', JSON.stringify(kasbonRecords));
+                localStorage.setItem('asbaja_divisions', JSON.stringify(divisions));
+                localStorage.setItem('asbaja_salarySettings', JSON.stringify(salarySettings));
+                localStorage.setItem('asbaja_loginLinks', JSON.stringify(loginLinks));
+                localStorage.setItem('asbaja_employeeId', employeeId.toString());
+                localStorage.setItem('asbaja_attendanceId', attendanceId.toString());
+                localStorage.setItem('asbaja_kasbonId', kasbonId.toString());
+                localStorage.setItem('asbaja_divisionId', divisionId.toString());
+                localStorage.setItem('asbaja_salarySettingId', salarySettingId.toString());
+                localStorage.setItem('asbaja_loginLinkId', loginLinkId.toString());
+                localStorage.setItem('asbaja_lastSaved', new Date().toISOString());
+                
+                // Show save indicator
+                showSaveIndicator();
+                console.log('Data auto-saved successfully');
+            } catch (error) {
+                console.error('Error auto-saving data:', error);
+                showMessage('Gagal menyimpan data otomatis!', 'error');
+            }
+        }
+
+        // Load data from browser storage
+        function loadData() {
+            try {
+                employees = JSON.parse(localStorage.getItem('asbaja_employees')) || [];
+                attendanceRecords = JSON.parse(localStorage.getItem('asbaja_attendanceRecords')) || [];
+                kasbonRecords = JSON.parse(localStorage.getItem('asbaja_kasbonRecords')) || [];
+                divisions = JSON.parse(localStorage.getItem('asbaja_divisions')) || [];
+                salarySettings = JSON.parse(localStorage.getItem('asbaja_salarySettings')) || [];
+                loginLinks = JSON.parse(localStorage.getItem('asbaja_loginLinks')) || [];
+                employeeId = parseInt(localStorage.getItem('asbaja_employeeId')) || 1;
+                attendanceId = parseInt(localStorage.getItem('asbaja_attendanceId')) || 1;
+                kasbonId = parseInt(localStorage.getItem('asbaja_kasbonId')) || 1;
+                divisionId = parseInt(localStorage.getItem('asbaja_divisionId')) || 1;
+                salarySettingId = parseInt(localStorage.getItem('asbaja_salarySettingId')) || 1;
+                loginLinkId = parseInt(localStorage.getItem('asbaja_loginLinkId')) || 1;
+                
+                console.log('Data loaded from browser storage');
+                console.log('Employees:', employees.length);
+                console.log('Attendance records:', attendanceRecords.length);
+                console.log('Kasbon records:', kasbonRecords.length);
+                console.log('Divisions:', divisions.length);
+                console.log('Login links:', loginLinks.length);
+            } catch (error) {
+                console.error('Error loading data:', error);
+                // Initialize with empty data if loading fails
+                employees = [];
+                attendanceRecords = [];
+                kasbonRecords = [];
+                divisions = [];
+                salarySettings = [];
+                loginLinks = [];
+            }
+        }
+
+        // Show save indicator
+        function showSaveIndicator() {
+            let indicator = document.getElementById('saveIndicator');
+            if (!indicator) {
+                indicator = document.createElement('div');
+                indicator.id = 'saveIndicator';
+                indicator.className = 'fixed top-4 right-4 bg-green-500 text-white px-3 py-1 rounded-lg text-sm z-50 transition-opacity duration-300';
+                indicator.style.opacity = '0';
+                document.body.appendChild(indicator);
+            }
+            
+            indicator.textContent = '✓ Tersimpan';
+            indicator.style.opacity = '1';
+            
+            setTimeout(() => {
+                indicator.style.opacity = '0';
+            }, 2000);
+        }
+
+
+
+        // Employee management with auto-save
+        document.getElementById('employeeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const editId = document.getElementById('editEmployeeId').value;
+            const employee = {
+                id: editId ? parseInt(editId) : employeeId++,
+                name: document.getElementById('employeeName').value,
+                division: document.getElementById('employeeDivision').value,
+                workStartTime: document.getElementById('workStartTime').value,
+                workEndTime: document.getElementById('workEndTime').value,
+                basicSalary: parseInt(document.getElementById('basicSalary').value)
+            };
+
+            if (editId) {
+                const index = employees.findIndex(emp => emp.id === parseInt(editId));
+                if (index !== -1) {
+                    employees[index] = employee;
+                }
+            } else {
+                employees.push(employee);
+            }
+
+            autoSave(); // Auto-save after adding/editing employee
+            displayEmployees();
+            resetEmployeeForm();
+            updateEmployeeDropdowns();
+            showMessage('Data karyawan berhasil disimpan!', 'success');
+        });
+
+        function resetEmployeeForm() {
+            document.getElementById('employeeForm').reset();
+            document.getElementById('editEmployeeId').value = '';
+            document.getElementById('workStartTime').value = '08:00';
+            document.getElementById('workEndTime').value = '17:00';
+        }
+
+        function editEmployee(id) {
+            const employee = employees.find(emp => emp.id === id);
+            if (employee) {
+                document.getElementById('editEmployeeId').value = employee.id;
+                document.getElementById('employeeName').value = employee.name;
+                document.getElementById('employeeDivision').value = employee.division;
+                document.getElementById('workStartTime').value = employee.workStartTime;
+                document.getElementById('workEndTime').value = employee.workEndTime;
+                document.getElementById('basicSalary').value = employee.basicSalary;
+            }
+        }
+
+        function deleteEmployee(id) {
+            if (confirm('Yakin ingin menghapus data karyawan ini?')) {
+                employees = employees.filter(emp => emp.id !== id);
+                attendanceRecords = attendanceRecords.filter(att => att.employeeId !== id);
+                kasbonRecords = kasbonRecords.filter(kas => kas.employeeId !== id);
+                autoSave(); // Auto-save after deletion
+                displayEmployees();
+                updateEmployeeDropdowns();
+                showMessage('Data karyawan berhasil dihapus!', 'success');
+            }
+        }
+
+        function displayEmployees() {
+            const container = document.getElementById('employeeList');
+            
+            if (employees.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">Belum ada data karyawan</p>';
+                return;
+            }
+
+            container.innerHTML = employees.map(employee => `
+                <div class="bg-white p-4 rounded-lg shadow-sm border fade-in">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-semibold text-gray-800">${employee.name}</h4>
+                            <p class="text-sm text-gray-600">${employee.division}</p>
+                            <p class="text-sm text-gray-600">Jam Kerja: ${formatTime(employee.workStartTime)} - ${formatTime(employee.workEndTime)}</p>
+                            <p class="text-sm text-green-600 font-medium">${formatCurrency(employee.basicSalary)}</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="editEmployee(${employee.id})" 
+                                    class="text-blue-600 hover:text-blue-800 text-sm">
+                                ✏️ Edit
+                            </button>
+                            <button onclick="deleteEmployee(${employee.id})" 
+                                    class="text-red-600 hover:text-red-800 text-sm">
+                                🗑️ Hapus
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Attendance management with auto-save
+        function clockIn() {
+            const employeeId = document.getElementById('employeeSelectAttendance').value;
+            if (!employeeId) {
+                showMessage('Pilih karyawan terlebih dahulu!', 'error');
+                return;
+            }
+
+            const employee = employees.find(emp => emp.id === parseInt(employeeId));
+            const now = new Date();
+            const manualTime = document.getElementById('manualClockIn').value;
+            const currentTime = manualTime || now.toTimeString().slice(0, 5);
+            const currentDate = now.toLocaleDateString('id-ID');
+
+            // Check if already clocked in today
+            const existingRecord = attendanceRecords.find(record => 
+                record.employeeId === parseInt(employeeId) && 
+                record.date === currentDate && 
+                record.clockIn
+            );
+
+            if (existingRecord) {
+                showMessage('Karyawan sudah absen masuk hari ini!', 'error');
+                return;
+            }
+
+            // Calculate lateness
+            const scheduledStart = new Date(`2000-01-01 ${employee.workStartTime}`);
+            const actualStart = new Date(`2000-01-01 ${currentTime}`);
+            const lateMinutes = Math.max(0, (actualStart - scheduledStart) / (1000 * 60));
+
+            const attendance = {
+                id: attendanceId++,
+                employeeId: parseInt(employeeId),
+                employeeName: employee.name,
+                date: currentDate,
+                clockIn: currentTime,
+                clockOut: null,
+                lateMinutes: Math.round(lateMinutes),
+                overtimeMinutes: 0,
+                workingMinutes: 0
+            };
+
+            attendanceRecords.push(attendance);
+            autoSave(); // Auto-save after clock in
+            displayTodayAttendance();
+            document.getElementById('manualClockIn').value = '';
+            showMessage(`${employee.name} berhasil absen masuk!`, 'success');
+        }
+
+        function clockOut() {
+            const employeeId = document.getElementById('employeeSelectAttendance').value;
+            if (!employeeId) {
+                showMessage('Pilih karyawan terlebih dahulu!', 'error');
+                return;
+            }
+
+            const employee = employees.find(emp => emp.id === parseInt(employeeId));
+            const now = new Date();
+            const manualTime = document.getElementById('manualClockOut').value;
+            const currentTime = manualTime || now.toTimeString().slice(0, 5);
+            const currentDate = now.toLocaleDateString('id-ID');
+
+            // Find today's attendance record
+            const attendanceIndex = attendanceRecords.findIndex(record => 
+                record.employeeId === parseInt(employeeId) && 
+                record.date === currentDate && 
+                record.clockIn && 
+                !record.clockOut
+            );
+
+            if (attendanceIndex === -1) {
+                showMessage('Karyawan belum absen masuk atau sudah absen pulang!', 'error');
+                return;
+            }
+
+            const attendance = attendanceRecords[attendanceIndex];
+            attendance.clockOut = currentTime;
+
+            // Calculate working minutes
+            attendance.workingMinutes = calculateTimeDifference(attendance.clockIn, attendance.clockOut);
+
+            // Calculate overtime
+            const scheduledEnd = new Date(`2000-01-01 ${employee.workEndTime}`);
+            const actualEnd = new Date(`2000-01-01 ${currentTime}`);
+            const overtimeMinutes = Math.max(0, (actualEnd - scheduledEnd) / (1000 * 60));
+            attendance.overtimeMinutes = Math.round(overtimeMinutes);
+
+            attendanceRecords[attendanceIndex] = attendance;
+            autoSave(); // Auto-save after clock out
+            displayTodayAttendance();
+            document.getElementById('manualClockOut').value = '';
+            showMessage(`${employee.name} berhasil absen pulang!`, 'success');
+        }
+
+        function displayTodayAttendance() {
+            const container = document.getElementById('todayAttendance');
+            const today = new Date().toLocaleDateString('id-ID');
+            const todayRecords = attendanceRecords.filter(record => record.date === today);
+
+            if (todayRecords.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">Belum ada absensi hari ini</p>';
+                return;
+            }
+
+            container.innerHTML = todayRecords.map(record => `
+                <div class="bg-white p-4 rounded-lg shadow-sm border fade-in">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-semibold text-gray-800">${record.employeeName}</h4>
+                            <div class="text-sm text-gray-600 space-y-1">
+                                <p>Masuk: ${record.clockIn ? formatTime(record.clockIn) : '-'}</p>
+                                <p>Pulang: ${record.clockOut ? formatTime(record.clockOut) : '-'}</p>
+                                ${record.lateMinutes > 0 ? `<p class="text-red-600">Terlambat: ${record.lateMinutes} menit</p>` : ''}
+                                ${record.overtimeMinutes > 0 ? `<p class="text-blue-600">Lembur: ${record.overtimeMinutes} menit</p>` : ''}
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="px-2 py-1 rounded-full text-xs font-medium ${record.clockOut ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">
+                                ${record.clockOut ? 'Selesai' : 'Sedang Kerja'}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Kasbon management with auto-save
+        document.getElementById('kasbonForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const employeeId = parseInt(document.getElementById('kasbonEmployee').value);
+            const employee = employees.find(emp => emp.id === employeeId);
+            const amount = parseInt(document.getElementById('kasbonAmount').value);
+            const notes = document.getElementById('kasbonNotes').value;
+            const now = new Date();
+
+            const kasbon = {
+                id: kasbonId++,
+                employeeId: employeeId,
+                employeeName: employee.name,
+                amount: amount,
+                notes: notes,
+                date: now.toLocaleDateString('id-ID'),
+                time: now.toTimeString().slice(0, 5)
+            };
+
+            kasbonRecords.push(kasbon);
+            autoSave(); // Auto-save kasbon data
+            displayKasbonList();
+            this.reset();
+            showMessage('Kasbon berhasil dicatat!', 'success');
+        });
+
+        function displayKasbonList() {
+            const container = document.getElementById('kasbonList');
+            
+            if (kasbonRecords.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">Belum ada data kasbon</p>';
+                return;
+            }
+
+            const sortedKasbon = [...kasbonRecords].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            container.innerHTML = sortedKasbon.map(kasbon => `
+                <div class="bg-white p-4 rounded-lg shadow-sm border fade-in">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-semibold text-gray-800">${kasbon.employeeName}</h4>
+                            <p class="text-lg font-bold text-orange-600">${formatCurrency(kasbon.amount)}</p>
+                            <p class="text-sm text-gray-600">${kasbon.date} - ${formatTime(kasbon.time)}</p>
+                            ${kasbon.notes ? `<p class="text-sm text-gray-700 mt-1">${kasbon.notes}</p>` : ''}
+                        </div>
+                        <button onclick="deleteKasbon(${kasbon.id})" 
+                                class="text-red-600 hover:text-red-800 text-sm">
+                            🗑️ Hapus
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteKasbon(id) {
+            if (confirm('Yakin ingin menghapus data kasbon ini?')) {
+                kasbonRecords = kasbonRecords.filter(kasbon => kasbon.id !== id);
+                autoSave(); // Auto-save after deletion
+                displayKasbonList();
+                showMessage('Data kasbon berhasil dihapus!', 'success');
+            }
+        }
+
+        // Division management with auto-save
+        document.getElementById('divisionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const divisionName = document.getElementById('divisionName').value.trim();
+            
+            if (divisions.find(div => div.name.toLowerCase() === divisionName.toLowerCase())) {
+                alert('Divisi sudah ada!');
+                return;
+            }
+
+            const division = {
+                id: divisionId++,
+                name: divisionName
+            };
+
+            divisions.push(division);
+            autoSave(); // Auto-save division data
+            displayDivisions();
+            updateDivisionDropdown();
+            document.getElementById('divisionName').value = '';
+            showMessage('Divisi berhasil ditambahkan!', 'success');
+        });
+
+        function showDivisionModal() {
+            document.getElementById('divisionModal').classList.remove('hidden');
+            displayDivisions();
+        }
+
+        function hideDivisionModal() {
+            document.getElementById('divisionModal').classList.add('hidden');
+        }
+
+        function displayDivisions() {
+            const container = document.getElementById('divisionList');
+            
+            if (divisions.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-sm">Belum ada divisi</p>';
+                return;
+            }
+
+            container.innerHTML = divisions.map(division => `
+                <div class="flex justify-between items-center bg-gray-50 p-2 rounded">
+                    <span class="text-sm">${division.name}</span>
+                    <button onclick="deleteDivision(${division.id})" 
+                            class="text-red-600 hover:text-red-800 text-xs">
+                        🗑️
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function deleteDivision(id) {
+            if (confirm('Yakin ingin menghapus divisi ini?')) {
+                divisions = divisions.filter(div => div.id !== id);
+                autoSave(); // Auto-save after division deletion
+                displayDivisions();
+                updateDivisionDropdown();
+                showMessage('Divisi berhasil dihapus!', 'success');
+            }
+        }
+
+        function updateDivisionDropdown() {
+            const select = document.getElementById('employeeDivision');
+            const currentValue = select.value;
+            
+            select.innerHTML = '<option value="">Pilih Divisi</option>';
+            
+            divisions.forEach(division => {
+                const option = document.createElement('option');
+                option.value = division.name;
+                option.textContent = division.name;
+                select.appendChild(option);
+            });
+            
+            select.value = currentValue;
+        }
+
+        // Salary Settings with auto-save
+        document.getElementById('salarySettingsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const employeeId = parseInt(document.getElementById('settingsEmployee').value);
+            const month = parseInt(document.getElementById('settingsMonth').value);
+            const employee = employees.find(emp => emp.id === employeeId);
+            
+            const existingIndex = salarySettings.findIndex(setting => 
+                setting.employeeId === employeeId && setting.month === month && setting.year === new Date().getFullYear()
+            );
+
+            const setting = {
+                id: existingIndex >= 0 ? salarySettings[existingIndex].id : salarySettingId++,
+                employeeId: employeeId,
+                employeeName: employee.name,
+                month: month,
+                year: new Date().getFullYear(),
+                manualAttendanceDays: parseInt(document.getElementById('manualAttendanceDays').value) || 0,
+                additionalAllowance: parseInt(document.getElementById('additionalAllowance').value) || 0,
+                otherDeductions: parseInt(document.getElementById('otherDeductions').value) || 0,
+                notes: document.getElementById('salaryNotes').value || ''
+            };
+
+            if (existingIndex >= 0) {
+                salarySettings[existingIndex] = setting;
+            } else {
+                salarySettings.push(setting);
+            }
+
+            autoSave(); // Auto-save salary settings
+            showMessage('Setting gaji berhasil disimpan!', 'success');
+            updateSalaryQuickStats(employeeId, month);
+            displaySavedSettings(employeeId, month);
+        });
+
+        // Utility functions
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function formatTime(timeString) {
+            return new Date(`2000-01-01 ${timeString}`).toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function calculateTimeDifference(startTime, endTime) {
+            const start = new Date(`2000-01-01 ${startTime}`);
+            const end = new Date(`2000-01-01 ${endTime}`);
+            return (end - start) / (1000 * 60);
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('id-ID');
+            const dateString = now.toLocaleDateString('id-ID', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            
+            document.getElementById('currentTime').textContent = timeString;
+            document.getElementById('currentDate').textContent = dateString;
+            
+            const lastSaved = localStorage.getItem('asbaja_lastSaved');
+            if (lastSaved) {
+                const lastSavedDate = new Date(lastSaved);
+                const lastSavedString = lastSavedDate.toLocaleString('id-ID');
+                document.getElementById('lastSavedInfo').textContent = `Terakhir disimpan: ${lastSavedString}`;
+            }
+        }
+
+        function showTab(tabName) {
+            const contents = ['absensi', 'karyawan', 'laporan', 'gaji', 'kasbon', 'rekap-gaji', 'login-karyawan'];
+            contents.forEach(content => {
+                document.getElementById(`content-${content}`).classList.add('hidden');
+                document.getElementById(`tab-${content}`).className = 'px-6 py-4 font-medium tab-inactive';
+            });
+
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabName}`).className = 'px-6 py-4 font-medium tab-active';
+
+            if (tabName === 'absensi') {
+                updateEmployeeDropdowns();
+            } else if (tabName === 'laporan') {
+                updateReportDropdowns();
+            } else if (tabName === 'gaji') {
+                updateSalaryDropdowns();
+            } else if (tabName === 'kasbon') {
+                updateKasbonDropdowns();
+            } else if (tabName === 'rekap-gaji') {
+                updateRekapGajiDropdowns();
+            } else if (tabName === 'login-karyawan') {
+                updateLoginKaryawanDropdowns();
+                displayActiveLoginLinks();
+            }
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('attendanceMessage');
+            messageDiv.className = `mt-4 p-4 rounded-lg ${type === 'success' ? 'bg-green-100 border border-green-400 text-green-700' : 'bg-red-100 border border-red-400 text-red-700'}`;
+            messageDiv.textContent = message;
+            messageDiv.classList.remove('hidden');
+            
+            setTimeout(() => {
+                messageDiv.classList.add('hidden');
+            }, 3000);
+        }
+
+        function updateEmployeeDropdowns() {
+            const selects = ['employeeSelectAttendance', 'reportEmployee', 'salaryEmployee', 'kasbonEmployee'];
+            
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                if (select) {
+                    const currentValue = select.value;
+                    const isReportSelect = selectId === 'reportEmployee';
+                    
+                    select.innerHTML = isReportSelect ? 
+                        '<option value="">Semua Karyawan</option>' : 
+                        '<option value="">Pilih Karyawan</option>';
+                    
+                    employees.forEach(employee => {
+                        const option = document.createElement('option');
+                        option.value = employee.id;
+                        option.textContent = employee.name;
+                        select.appendChild(option);
+                    });
+                    
+                    select.value = currentValue;
+                }
+            });
+        }
+
+        function updateReportDropdowns() {
+            const monthSelect = document.getElementById('reportMonth');
+            const currentMonth = new Date().getMonth();
+            
+            monthSelect.innerHTML = '<option value="">Pilih Bulan</option>';
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                              'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            
+            monthNames.forEach((month, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = month;
+                if (index === currentMonth) option.selected = true;
+                monthSelect.appendChild(option);
+            });
+
+            updateEmployeeDropdowns();
+        }
+
+        function updateSalaryDropdowns() {
+            const salaryMonthSelect = document.getElementById('salaryMonth');
+            const settingsMonthSelect = document.getElementById('settingsMonth');
+            const currentMonth = new Date().getMonth();
+            
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                              'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            
+            [salaryMonthSelect, settingsMonthSelect].forEach(select => {
+                if (select) {
+                    select.innerHTML = '<option value="">Pilih Bulan</option>';
+                    monthNames.forEach((month, index) => {
+                        const option = document.createElement('option');
+                        option.value = index;
+                        option.textContent = month;
+                        if (index === currentMonth) option.selected = true;
+                        select.appendChild(option);
+                    });
+                }
+            });
+
+            const selects = ['employeeSelectAttendance', 'reportEmployee', 'salaryEmployee', 'kasbonEmployee', 'settingsEmployee'];
+            
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                if (select) {
+                    const currentValue = select.value;
+                    const isReportSelect = selectId === 'reportEmployee';
+                    
+                    select.innerHTML = isReportSelect ? 
+                        '<option value="">Semua Karyawan</option>' : 
+                        '<option value="">Pilih Karyawan</option>';
+                    
+                    employees.forEach(employee => {
+                        const option = document.createElement('option');
+                        option.value = employee.id;
+                        option.textContent = employee.name;
+                        select.appendChild(option);
+                    });
+                    
+                    select.value = currentValue;
+                }
+            });
+        }
+
+        function updateKasbonDropdowns() {
+            updateEmployeeDropdowns();
+        }
+
+        function updateRekapGajiDropdowns() {
+            const monthSelect = document.getElementById('rekapMonth');
+            const currentMonth = new Date().getMonth();
+            
+            monthSelect.innerHTML = '<option value="">Pilih Bulan</option>';
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                              'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            
+            monthNames.forEach((month, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = month;
+                if (index === currentMonth) option.selected = true;
+                monthSelect.appendChild(option);
+            });
+        }
+
+        // Report generation functions (simplified versions)
+        function generateReport() {
+            const month = document.getElementById('reportMonth').value;
+            const employeeId = document.getElementById('reportEmployee').value;
+            
+            if (!month) {
+                showMessage('Pilih bulan terlebih dahulu!', 'error');
+                return;
+            }
+
+            let filteredRecords = attendanceRecords.filter(record => {
+                const recordDate = new Date(record.date.split('/').reverse().join('-'));
+                return recordDate.getMonth() === parseInt(month) && recordDate.getFullYear() === new Date().getFullYear();
+            });
+
+            if (employeeId) {
+                filteredRecords = filteredRecords.filter(record => record.employeeId === parseInt(employeeId));
+            }
+
+            displayReport(filteredRecords, month, employeeId);
+        }
+
+        function displayReport(records, month, employeeId) {
+            const container = document.getElementById('reportContent');
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                              'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            
+            if (records.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">Tidak ada data absensi untuk periode ini</p>';
+                return;
+            }
+
+            const groupedRecords = {};
+            records.forEach(record => {
+                if (!groupedRecords[record.employeeId]) {
+                    groupedRecords[record.employeeId] = {
+                        employeeName: record.employeeName,
+                        records: []
+                    };
+                }
+                groupedRecords[record.employeeId].records.push(record);
+            });
+
+            let html = `
+                <div class="mb-6">
+                    <h4 class="text-xl font-bold text-gray-800">Laporan Absensi ${monthNames[month]} ${new Date().getFullYear()}</h4>
+                    ${employeeId ? `<p class="text-gray-600">Karyawan: ${records[0].employeeName}</p>` : ''}
+                </div>
+            `;
+
+            Object.values(groupedRecords).forEach(group => {
+                const totalDays = group.records.length;
+                const totalLate = group.records.reduce((sum, record) => sum + record.lateMinutes, 0);
+                const totalOvertime = group.records.reduce((sum, record) => sum + record.overtimeMinutes, 0);
+
+                html += `
+                    <div class="mb-8 bg-gray-50 p-4 rounded-lg">
+                        <h5 class="font-bold text-lg text-gray-800 mb-4">${group.employeeName}</h5>
+                        <div class="grid grid-cols-3 gap-4 mb-4">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-blue-600">${totalDays}</div>
+                                <div class="text-sm text-gray-600">Hari Kerja</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-red-600">${totalLate}</div>
+                                <div class="text-sm text-gray-600">Menit Terlambat</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-green-600">${totalOvertime}</div>
+                                <div class="text-sm text-gray-600">Menit Lembur</div>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="bg-white">
+                                        <th class="px-3 py-2 text-left">Tanggal</th>
+                                        <th class="px-3 py-2 text-left">Masuk</th>
+                                        <th class="px-3 py-2 text-left">Pulang</th>
+                                        <th class="px-3 py-2 text-left">Terlambat</th>
+                                        <th class="px-3 py-2 text-left">Lembur</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${group.records.map(record => `
+                                        <tr class="border-b">
+                                            <td class="px-3 py-2">${record.date}</td>
+                                            <td class="px-3 py-2">${record.clockIn ? formatTime(record.clockIn) : '-'}</td>
+                                            <td class="px-3 py-2">${record.clockOut ? formatTime(record.clockOut) : '-'}</td>
+                                            <td class="px-3 py-2 ${record.lateMinutes > 0 ? 'text-red-600' : ''}">${record.lateMinutes} menit</td>
+                                            <td class="px-3 py-2 ${record.overtimeMinutes > 0 ? 'text-green-600' : ''}">${record.overtimeMinutes} menit</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Salary slip generation (simplified)
+        function generateSalarySlip() {
+            const employeeId = document.getElementById('salaryEmployee').value;
+            const month = document.getElementById('salaryMonth').value;
+            
+            if (!employeeId || !month) {
+                showMessage('Pilih karyawan dan bulan terlebih dahulu!', 'error');
+                return;
+            }
+
+            const employee = employees.find(emp => emp.id === parseInt(employeeId));
+            
+            const monthRecords = attendanceRecords.filter(record => {
+                const recordDate = new Date(record.date.split('/').reverse().join('-'));
+                return record.employeeId === parseInt(employeeId) && 
+                       recordDate.getMonth() === parseInt(month) && 
+                       recordDate.getFullYear() === new Date().getFullYear();
+            });
+
+            const monthKasbon = kasbonRecords.filter(kasbon => {
+                const kasbonDate = new Date(kasbon.date.split('/').reverse().join('-'));
+                return kasbon.employeeId === parseInt(employeeId) && 
+                       kasbonDate.getMonth() === parseInt(month) && 
+                       kasbonDate.getFullYear() === new Date().getFullYear();
+            });
+
+            displaySalarySlip(employee, monthRecords, monthKasbon, month);
+        }
+
+        function displaySalarySlip(employee, attendanceRecords, kasbonRecords, month) {
+            const container = document.getElementById('salarySlipContent');
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                              'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            
+            const salarySettings = getSalarySettings(employee.id, month);
+            
+            const totalAbsenDays = attendanceRecords.length;
+            const manualAttendanceAmount = salarySettings ? salarySettings.manualAttendanceDays : 0;
+            const totalLateMinutes = attendanceRecords.reduce((sum, record) => sum + record.lateMinutes, 0);
+            const totalOvertimeMinutes = attendanceRecords.reduce((sum, record) => sum + record.overtimeMinutes, 0);
+            const totalKasbon = kasbonRecords.reduce((sum, kasbon) => sum + kasbon.amount, 0);
+            
+            const dailySalary = employee.basicSalary / 30;
+            const workDaysSalary = Math.round(dailySalary * totalAbsenDays);
+            const overtimePay = Math.round(totalOvertimeMinutes * OVERTIME_RATE_PER_MINUTE);
+            const additionalAllowance = salarySettings ? salarySettings.additionalAllowance : 0;
+            const lateDeduction = Math.round(totalLateMinutes * LATE_DEDUCTION_PER_MINUTE);
+            const otherDeductions = salarySettings ? salarySettings.otherDeductions : 0;
+            const grossSalary = workDaysSalary + overtimePay + additionalAllowance + manualAttendanceAmount;
+            const totalDeductions = lateDeduction + totalKasbon + otherDeductions;
+            const netSalary = grossSalary - totalDeductions;
+
+            const html = `
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-white border-2 border-gray-300 p-8">
+                        <div class="text-center mb-8">
+                            <h2 class="text-2xl font-bold text-gray-800">CV ASBAJA</h2>
+                            <p class="text-gray-600">Slip Gaji Karyawan</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-8 mb-8">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800 mb-4">Informasi Karyawan</h3>
+                                <table class="w-full text-sm">
+                                    <tr><td class="py-1 font-medium">Nama</td><td class="py-1">: ${employee.name}</td></tr>
+                                    <tr><td class="py-1 font-medium">Divisi</td><td class="py-1">: ${employee.division}</td></tr>
+                                    <tr><td class="py-1 font-medium">Periode</td><td class="py-1">: ${monthNames[month]} ${new Date().getFullYear()}</td></tr>
+                                </table>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800 mb-4">Ringkasan Kehadiran</h3>
+                                <table class="w-full text-sm">
+                                    <tr><td class="py-1 font-medium">Hari Kerja</td><td class="py-1">: ${totalAbsenDays} hari</td></tr>
+                                    <tr><td class="py-1 font-medium">Hadir Manual</td><td class="py-1">: ${formatCurrency(manualAttendanceAmount)}</td></tr>
+                                    <tr><td class="py-1 font-medium">Total Terlambat</td><td class="py-1">: ${totalLateMinutes} menit</td></tr>
+                                    <tr><td class="py-1 font-medium">Total Lembur</td><td class="py-1">: ${totalOvertimeMinutes} menit</td></tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="mb-8">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Perhitungan Gaji</h3>
+                            <div class="grid grid-cols-2 gap-8">
+                                <div>
+                                    <h4 class="font-semibold text-green-700 mb-3">PENDAPATAN</h4>
+                                    <table class="w-full text-sm">
+                                        <tr class="border-b">
+                                            <td class="py-2">Gaji Pokok</td>
+                                            <td class="py-2 text-right">${formatCurrency(workDaysSalary)}</td>
+                                        </tr>
+                                        <tr class="border-b">
+                                            <td class="py-2">Lembur</td>
+                                            <td class="py-2 text-right">${formatCurrency(overtimePay)}</td>
+                                        </tr>
+                                        ${additionalAllowance > 0 ? `
+                                        <tr class="border-b">
+                                            <td class="py-2">Insentif</td>
+                                            <td class="py-2 text-right">${formatCurrency(additionalAllowance)}</td>
+                                        </tr>
+                                        ` : ''}
+                                        ${manualAttendanceAmount > 0 ? `
+                                        <tr class="border-b">
+                                            <td class="py-2">Hadir Manual</td>
+                                            <td class="py-2 text-right">${formatCurrency(manualAttendanceAmount)}</td>
+                                        </tr>
+                                        ` : ''}
+                                        <tr class="border-b font-semibold bg-green-50">
+                                            <td class="py-2">Total Pendapatan</td>
+                                            <td class="py-2 text-right">${formatCurrency(grossSalary)}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+
+                                <div>
+                                    <h4 class="font-semibold text-red-700 mb-3">POTONGAN</h4>
+                                    <table class="w-full text-sm">
+                                        <tr class="border-b">
+                                            <td class="py-2">Potongan Terlambat</td>
+                                            <td class="py-2 text-right">${formatCurrency(lateDeduction)}</td>
+                                        </tr>
+                                        <tr class="border-b">
+                                            <td class="py-2">Kasbon</td>
+                                            <td class="py-2 text-right">${formatCurrency(totalKasbon)}</td>
+                                        </tr>
+                                        ${otherDeductions > 0 ? `
+                                        <tr class="border-b">
+                                            <td class="py-2">Pot. Tanggungan</td>
+                                            <td class="py-2 text-right">${formatCurrency(otherDeductions)}</td>
+                                        </tr>
+                                        ` : ''}
+                                        <tr class="border-b font-semibold bg-red-50">
+                                            <td class="py-2">Total Potongan</td>
+                                            <td class="py-2 text-right">${formatCurrency(totalDeductions)}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-blue-50 p-6 rounded-lg mb-8">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-xl font-bold text-gray-800">GAJI BERSIH</h3>
+                                <div class="text-3xl font-bold text-blue-600">${formatCurrency(netSalary)}</div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center pt-8 border-t">
+                            <div class="text-sm text-gray-600">
+                                Dicetak pada: ${new Date().toLocaleDateString('id-ID')}
+                            </div>
+                            <div class="text-center">
+                                <div class="mb-16">Mengetahui,</div>
+                                <div class="border-b border-gray-400 w-32 mx-auto mb-2"></div>
+                                <div class="text-sm">Basriansyah</div>
+                                <div class="text-xs text-gray-500">HRD</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-6">
+                        <button onclick="window.print()" 
+                                class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold">
+                            🖨️ Cetak Slip Gaji
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function getSalarySettings(employeeId, month) {
+            return salarySettings.find(s => 
+                s.employeeId === employeeId && s.month === month && s.year === new Date().getFullYear()
+            );
+        }
+
+        function generateSalaryReport() {
+            const month = document.getElementById('rekapMonth').value;
+            
+            if (!month) {
+                showMessage('Pilih bulan terlebih dahulu!', 'error');
+                return;
+            }
+
+            const container = document.getElementById('salaryReportContent');
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                              'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const currentYear = new Date().getFullYear();
+            
+            if (employees.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">Belum ada data karyawan</p>';
+                return;
+            }
+
+            let totalGrossSalary = 0;
+            let totalDeductions = 0;
+            let totalNetSalary = 0;
+            
+            const salaryData = employees.map(employee => {
+                // Get attendance records for this employee and month
+                const monthRecords = attendanceRecords.filter(record => {
+                    const recordDate = new Date(record.date.split('/').reverse().join('-'));
+                    return record.employeeId === employee.id && 
+                           recordDate.getMonth() === parseInt(month) && 
+                           recordDate.getFullYear() === currentYear;
+                });
+
+                // Get kasbon records for this employee and month
+                const monthKasbon = kasbonRecords.filter(kasbon => {
+                    const kasbonDate = new Date(kasbon.date.split('/').reverse().join('-'));
+                    return kasbon.employeeId === employee.id && 
+                           kasbonDate.getMonth() === parseInt(month) && 
+                           kasbonDate.getFullYear() === currentYear;
+                });
+
+                // Get salary settings
+                const settings = getSalarySettings(employee.id, parseInt(month));
+                
+                // Calculate salary components
+                const totalAbsenDays = monthRecords.length;
+                const manualAttendanceAmount = settings ? settings.manualAttendanceDays : 0;
+                const totalLateMinutes = monthRecords.reduce((sum, record) => sum + record.lateMinutes, 0);
+                const totalOvertimeMinutes = monthRecords.reduce((sum, record) => sum + record.overtimeMinutes, 0);
+                const totalKasbon = monthKasbon.reduce((sum, kasbon) => sum + kasbon.amount, 0);
+                
+                const dailySalary = employee.basicSalary / 30;
+                const workDaysSalary = Math.round(dailySalary * totalAbsenDays);
+                const overtimePay = Math.round(totalOvertimeMinutes * OVERTIME_RATE_PER_MINUTE);
+                const additionalAllowance = settings ? settings.additionalAllowance : 0;
+                const lateDeduction = Math.round(totalLateMinutes * LATE_DEDUCTION_PER_MINUTE);
+                const otherDeductions = settings ? settings.otherDeductions : 0;
+                
+                const grossSalary = workDaysSalary + overtimePay + additionalAllowance + manualAttendanceAmount;
+                const totalEmployeeDeductions = lateDeduction + totalKasbon + otherDeductions;
+                const netSalary = grossSalary - totalEmployeeDeductions;
+
+                // Add to totals
+                totalGrossSalary += grossSalary;
+                totalDeductions += totalEmployeeDeductions;
+                totalNetSalary += netSalary;
+
+                return {
+                    employee,
+                    totalAbsenDays,
+                    manualAttendanceAmount,
+                    totalLateMinutes,
+                    totalOvertimeMinutes,
+                    totalKasbon,
+                    workDaysSalary,
+                    overtimePay,
+                    additionalAllowance,
+                    lateDeduction,
+                    otherDeductions,
+                    grossSalary,
+                    totalEmployeeDeductions,
+                    netSalary
+                };
+            });
+
+            let html = `
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="text-xl font-bold text-gray-800">Rekap Gaji ${monthNames[month]} ${currentYear}</h4>
+                        <button onclick="printSalaryReport()" 
+                                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm">
+                            🖨️ Cetak Rekap
+                        </button>
+                    </div>
+                    
+                    <!-- Summary Cards -->
+                    <div class="grid grid-cols-3 gap-4 mb-6">
+                        <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                            <div class="text-2xl font-bold text-green-600">${formatCurrency(totalGrossSalary)}</div>
+                            <div class="text-sm text-green-700">Total Gaji Kotor</div>
+                        </div>
+                        <div class="bg-red-50 p-4 rounded-lg border border-red-200">
+                            <div class="text-2xl font-bold text-red-600">${formatCurrency(totalDeductions)}</div>
+                            <div class="text-sm text-red-700">Total Potongan</div>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                            <div class="text-2xl font-bold text-blue-600">${formatCurrency(totalNetSalary)}</div>
+                            <div class="text-sm text-blue-700">Total Gaji Bersih</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm border-collapse border border-gray-300">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="border border-gray-300 px-3 py-2 text-left">No</th>
+                                <th class="border border-gray-300 px-3 py-2 text-left">Nama Karyawan</th>
+                                <th class="border border-gray-300 px-3 py-2 text-left">Divisi</th>
+                                <th class="border border-gray-300 px-3 py-2 text-center">Hari Kerja</th>
+                                <th class="border border-gray-300 px-3 py-2 text-right">Gaji Pokok</th>
+                                <th class="border border-gray-300 px-3 py-2 text-right">Lembur</th>
+                                <th class="border border-gray-300 px-3 py-2 text-right">Insentif</th>
+                                <th class="border border-gray-300 px-3 py-2 text-right">Manual</th>
+                                <th class="border border-gray-300 px-3 py-2 text-right">Gaji Kotor</th>
+                                <th class="border border-gray-300 px-3 py-2 text-right">Pot. Telat</th>
+                                <th class="border border-gray-300 px-3 py-2 text-right">Kasbon</th>
+                                <th class="border border-gray-300 px-3 py-2 text-right">Pot. Lain</th>
+                                <th class="border border-gray-300 px-3 py-2 text-right">Total Pot.</th>
+                                <th class="border border-gray-300 px-3 py-2 text-right font-semibold">Gaji Bersih</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${salaryData.map((data, index) => `
+                                <tr class="hover:bg-gray-50">
+                                    <td class="border border-gray-300 px-3 py-2 text-center">${index + 1}</td>
+                                    <td class="border border-gray-300 px-3 py-2 font-medium">${data.employee.name}</td>
+                                    <td class="border border-gray-300 px-3 py-2">${data.employee.division}</td>
+                                    <td class="border border-gray-300 px-3 py-2 text-center">${data.totalAbsenDays}</td>
+                                    <td class="border border-gray-300 px-3 py-2 text-right">${formatCurrency(data.workDaysSalary)}</td>
+                                    <td class="border border-gray-300 px-3 py-2 text-right">${formatCurrency(data.overtimePay)}</td>
+                                    <td class="border border-gray-300 px-3 py-2 text-right">${formatCurrency(data.additionalAllowance)}</td>
+                                    <td class="border border-gray-300 px-3 py-2 text-right">${formatCurrency(data.manualAttendanceAmount)}</td>
+                                    <td class="border border-gray-300 px-3 py-2 text-right font-semibold bg-green-50">${formatCurrency(data.grossSalary)}</td>
+                                    <td class="border border-gray-300 px-3 py-2 text-right text-red-600">${formatCurrency(data.lateDeduction)}</td>
+                                    <td class="border border-gray-300 px-3 py-2 text-right text-red-600">${formatCurrency(data.totalKasbon)}</td>
+                                    <td class="border border-gray-300 px-3 py-2 text-right text-red-600">${formatCurrency(data.otherDeductions)}</td>
+                                    <td class="border border-gray-300 px-3 py-2 text-right font-semibold bg-red-50">${formatCurrency(data.totalEmployeeDeductions)}</td>
+                                    <td class="border border-gray-300 px-3 py-2 text-right font-bold bg-blue-50">${formatCurrency(data.netSalary)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-gray-200 font-bold">
+                                <td colspan="8" class="border border-gray-300 px-3 py-2 text-right">TOTAL:</td>
+                                <td class="border border-gray-300 px-3 py-2 text-right bg-green-100">${formatCurrency(totalGrossSalary)}</td>
+                                <td colspan="3" class="border border-gray-300 px-3 py-2"></td>
+                                <td class="border border-gray-300 px-3 py-2 text-right bg-red-100">${formatCurrency(totalDeductions)}</td>
+                                <td class="border border-gray-300 px-3 py-2 text-right bg-blue-100">${formatCurrency(totalNetSalary)}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="mt-6 text-sm text-gray-600">
+                    <p><strong>Keterangan:</strong></p>
+                    <ul class="list-disc list-inside space-y-1 mt-2">
+                        <li>Gaji Pokok dihitung berdasarkan hari kerja aktual × (Gaji Pokok ÷ 30)</li>
+                        <li>Lembur dihitung ${formatCurrency(OVERTIME_RATE_PER_MINUTE)} per menit</li>
+                        <li>Potongan terlambat ${formatCurrency(LATE_DEDUCTION_PER_MINUTE)} per menit</li>
+                        <li>Manual = Nilai rupiah untuk hari kerja tanpa record absen</li>
+                        <li>Data digenerate pada: ${new Date().toLocaleString('id-ID')}</li>
+                    </ul>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function printSalaryReport() {
+            const printContent = document.getElementById('salaryReportContent').innerHTML;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Rekap Gaji - CV ASBAJA</title>
+                    <style>
+                        @page {
+                            size: legal landscape;
+                            margin: 0.4in;
+                        }
+                        body { 
+                            font-family: Arial, sans-serif; 
+                            margin: 0;
+                            padding: 8px;
+                            font-size: 11px;
+                            line-height: 1.3;
+                            width: 100%;
+                        }
+                        .header {
+                            text-align: center;
+                            margin-bottom: 18px;
+                            border-bottom: 3px solid #000;
+                            padding-bottom: 12px;
+                        }
+                        .header h1 {
+                            margin: 0;
+                            font-size: 22px;
+                            font-weight: bold;
+                            letter-spacing: 2px;
+                        }
+                        .header h2 {
+                            margin: 8px 0 0 0;
+                            font-size: 16px;
+                            font-weight: normal;
+                            letter-spacing: 1px;
+                        }
+                        .summary-cards {
+                            display: flex;
+                            justify-content: space-around;
+                            margin-bottom: 18px;
+                            gap: 15px;
+                        }
+                        .summary-card {
+                            border: 2px solid #000;
+                            padding: 12px;
+                            text-align: center;
+                            flex: 1;
+                            background-color: #f8f9fa;
+                        }
+                        .summary-card .amount {
+                            font-size: 14px;
+                            font-weight: bold;
+                            margin-bottom: 4px;
+                        }
+                        .summary-card .label {
+                            font-size: 10px;
+                            font-weight: 600;
+                        }
+                        table { 
+                            border-collapse: collapse; 
+                            width: 100%;
+                            font-size: 9px;
+                            margin-bottom: 15px;
+                        }
+                        th, td { 
+                            border: 1px solid #000; 
+                            padding: 4px 3px;
+                            text-align: left;
+                            vertical-align: middle;
+                        }
+                        th { 
+                            background-color: #d1d5db;
+                            font-weight: bold;
+                            text-align: center;
+                            font-size: 8px;
+                            line-height: 1.2;
+                            padding: 6px 3px;
+                        }
+                        .text-right { text-align: right; }
+                        .text-center { text-align: center; }
+                        .font-bold { font-weight: bold; }
+                        .bg-green-50 { background-color: #f0f9f0; }
+                        .bg-red-50 { background-color: #f9f0f0; }
+                        .bg-blue-50 { background-color: #f0f0f9; }
+                        .bg-green-100 { background-color: #dcfce7; }
+                        .bg-red-100 { background-color: #fee2e2; }
+                        .bg-blue-100 { background-color: #dbeafe; }
+                        .bg-gray-200 { background-color: #e5e7eb; }
+                        .footer {
+                            margin-top: 18px;
+                            font-size: 9px;
+                            border-top: 2px solid #000;
+                            padding-top: 12px;
+                        }
+                        .footer ul {
+                            margin: 8px 0;
+                            padding-left: 18px;
+                        }
+                        .footer li {
+                            margin-bottom: 3px;
+                        }
+                        .signature-section {
+                            display: flex;
+                            justify-content: space-between;
+                            margin-top: 25px;
+                            padding-top: 15px;
+                        }
+                        .signature-box {
+                            text-align: center;
+                            width: 180px;
+                            font-size: 11px;
+                        }
+                        .signature-line {
+                            border-bottom: 1px solid #000;
+                            margin: 45px 0 8px 0;
+                            height: 1px;
+                        }
+                        .signature-name {
+                            font-weight: bold;
+                            font-size: 12px;
+                        }
+                        .signature-title {
+                            font-size: 10px;
+                            color: #666;
+                            margin-top: 2px;
+                        }
+                        @media print {
+                            button { display: none !important; }
+                            .no-print { display: none !important; }
+                            body { 
+                                -webkit-print-color-adjust: exact;
+                                print-color-adjust: exact;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>CV ASBAJA</h1>
+                        <h2>REKAP LAPORAN GAJI KARYAWAN</h2>
+                    </div>
+                    ${printContent}
+                    <div class="signature-section">
+                        <div class="signature-box">
+                            <div>Mengetahui,</div>
+                            <div style="font-weight: 600;">Direktur</div>
+                            <div class="signature-line"></div>
+                            <div class="signature-name">Basriansyah</div>
+                            <div class="signature-title">Direktur Utama</div>
+                        </div>
+                        <div class="signature-box">
+                            <div>Dibuat Oleh,</div>
+                            <div style="font-weight: 600;">HRD</div>
+                            <div class="signature-line"></div>
+                            <div class="signature-name">Admin HRD</div>
+                            <div class="signature-title">Human Resources</div>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Additional helper functions for salary settings
+        document.getElementById('settingsEmployee').addEventListener('change', function() {
+            const employeeId = parseInt(this.value);
+            const month = parseInt(document.getElementById('settingsMonth').value);
+            if (employeeId && !isNaN(month)) {
+                updateSalaryQuickStats(employeeId, month);
+                loadSalarySettings(employeeId, month);
+            }
+        });
+
+        document.getElementById('settingsMonth').addEventListener('change', function() {
+            const employeeId = parseInt(document.getElementById('settingsEmployee').value);
+            const month = parseInt(this.value);
+            if (employeeId && !isNaN(month)) {
+                updateSalaryQuickStats(employeeId, month);
+                loadSalarySettings(employeeId, month);
+            }
+        });
+
+        function loadSalarySettings(employeeId, month) {
+            const setting = salarySettings.find(s => 
+                s.employeeId === employeeId && s.month === month && s.year === new Date().getFullYear()
+            );
+
+            if (setting) {
+                document.getElementById('manualAttendanceDays').value = setting.manualAttendanceDays;
+                document.getElementById('additionalAllowance').value = setting.additionalAllowance;
+                document.getElementById('otherDeductions').value = setting.otherDeductions;
+                document.getElementById('salaryNotes').value = setting.notes;
+                displaySavedSettings(employeeId, month);
+            } else {
+                document.getElementById('manualAttendanceDays').value = 0;
+                document.getElementById('additionalAllowance').value = 0;
+                document.getElementById('otherDeductions').value = 0;
+                document.getElementById('salaryNotes').value = '';
+                document.getElementById('savedSettingsDisplay').classList.add('hidden');
+            }
+        }
+
+        function displaySavedSettings(employeeId, month) {
+            const setting = salarySettings.find(s => 
+                s.employeeId === employeeId && s.month === month && s.year === new Date().getFullYear()
+            );
+
+            if (setting) {
+                const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                                  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                
+                document.getElementById('settingsInfo').innerHTML = `
+                    <div class="space-y-1">
+                        <p><strong>${setting.employeeName}</strong> - ${monthNames[month]} ${setting.year}</p>
+                        <p>Hari hadir manual: ${formatCurrency(setting.manualAttendanceDays)}</p>
+                        <p>Insentif: ${formatCurrency(setting.additionalAllowance)}</p>
+                        <p>Pot. Tanggungan: ${formatCurrency(setting.otherDeductions)}</p>
+                        ${setting.notes ? `<p>Catatan: ${setting.notes}</p>` : ''}
+                    </div>
+                `;
+                document.getElementById('savedSettingsDisplay').classList.remove('hidden');
+            }
+        }
+
+        function updateSalaryQuickStats(employeeId, month) {
+            const container = document.getElementById('salaryQuickStats');
+            const employee = employees.find(emp => emp.id === employeeId);
+            
+            if (!employee) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">Pilih karyawan untuk melihat ringkasan</p>';
+                return;
+            }
+
+            const monthRecords = attendanceRecords.filter(record => {
+                const recordDate = new Date(record.date.split('/').reverse().join('-'));
+                return record.employeeId === employeeId && 
+                       recordDate.getMonth() === month && 
+                       recordDate.getFullYear() === new Date().getFullYear();
+            });
+
+            const setting = salarySettings.find(s => 
+                s.employeeId === employeeId && s.month === month && s.year === new Date().getFullYear()
+            );
+
+            const totalAbsenDays = monthRecords.length;
+            const manualAmount = setting ? setting.manualAttendanceDays : 0;
+            const totalLateMinutes = monthRecords.reduce((sum, record) => sum + record.lateMinutes, 0);
+            const totalOvertimeMinutes = monthRecords.reduce((sum, record) => sum + record.overtimeMinutes, 0);
+
+            container.innerHTML = `
+                <div class="space-y-3">
+                    <div class="bg-white p-3 rounded border">
+                        <div class="text-lg font-bold text-blue-600">${totalAbsenDays}</div>
+                        <div class="text-sm text-gray-600">Hari Kerja</div>
+                        <div class="text-xs text-gray-500">Dari absensi tercatat</div>
+                    </div>
+                    <div class="bg-white p-3 rounded border">
+                        <div class="text-lg font-bold text-green-600">${formatCurrency(manualAmount)}</div>
+                        <div class="text-sm text-gray-600">Hadir Manual</div>
+                        <div class="text-xs text-gray-500">Nilai rupiah</div>
+                    </div>
+                    <div class="bg-white p-3 rounded border">
+                        <div class="text-lg font-bold text-red-600">${totalLateMinutes}</div>
+                        <div class="text-sm text-gray-600">Menit Terlambat</div>
+                    </div>
+                    <div class="bg-white p-3 rounded border">
+                        <div class="text-lg font-bold text-green-600">${totalOvertimeMinutes}</div>
+                        <div class="text-sm text-gray-600">Menit Lembur</div>
+                    </div>
+                    <div class="bg-white p-3 rounded border">
+                        <div class="text-lg font-bold text-gray-800">${formatCurrency(employee.basicSalary)}</div>
+                        <div class="text-sm text-gray-600">Gaji Pokok</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Login Link Management
+        document.getElementById('loginLinkForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const employeeId = parseInt(document.getElementById('loginEmployee').value);
+            const whatsappNumber = document.getElementById('employeeWhatsApp').value;
+            const expiryHours = parseInt(document.getElementById('linkExpiry').value);
+            
+            const employee = employees.find(emp => emp.id === employeeId);
+            if (!employee) {
+                showMessage('Karyawan tidak ditemukan!', 'error');
+                return;
+            }
+
+            // Generate unique token
+            const token = generateLoginToken();
+            const expiryDate = new Date();
+            expiryDate.setHours(expiryDate.getHours() + expiryHours);
+
+            // Create login link
+            const baseUrl = window.location.origin + window.location.pathname;
+            const loginUrl = `${baseUrl}?login=${token}`;
+
+            const loginLink = {
+                id: loginLinkId++,
+                employeeId: employeeId,
+                employeeName: employee.name,
+                token: token,
+                whatsappNumber: whatsappNumber,
+                createdAt: new Date().toISOString(),
+                expiryAt: expiryDate.toISOString(),
+                isActive: true,
+                loginUrl: loginUrl
+            };
+
+            loginLinks.push(loginLink);
+            autoSave();
+            
+            // Display the generated link
+            document.getElementById('linkUrl').textContent = loginUrl;
+            document.getElementById('generatedLink').classList.remove('hidden');
+            
+            // Store current link for WhatsApp sending
+            window.currentLoginLink = loginLink;
+            
+            displayActiveLoginLinks();
+            showMessage('Link login berhasil dibuat!', 'success');
+        });
+
+        function generateLoginToken() {
+            return 'emp_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function copyLoginLink() {
+            const linkText = document.getElementById('linkUrl').textContent;
+            navigator.clipboard.writeText(linkText).then(() => {
+                showMessage('Link berhasil disalin!', 'success');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = linkText;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showMessage('Link berhasil disalin!', 'success');
+            });
+        }
+
+        function sendWhatsApp() {
+            if (!window.currentLoginLink) {
+                showMessage('Tidak ada link yang tersedia!', 'error');
+                return;
+            }
+
+            const link = window.currentLoginLink;
+            const message = `Halo ${link.employeeName},
+
+Berikut adalah link untuk mengakses sistem absensi CV ASBAJA:
+
+${link.loginUrl}
+
+Link ini berlaku sampai: ${new Date(link.expiryAt).toLocaleString('id-ID')}
+
+Silakan klik link di atas untuk melakukan absensi dan melihat slip gaji Anda.
+
+Terima kasih.
+
+---
+CV ASBAJA
+Sistem Absensi & Penggajian`;
+
+            const whatsappUrl = `https://wa.me/${link.whatsappNumber}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+            
+            showMessage('WhatsApp terbuka! Silakan kirim pesan.', 'success');
+        }
+
+        function displayActiveLoginLinks() {
+            const container = document.getElementById('activeLoginLinks');
+            
+            // Filter active and non-expired links
+            const now = new Date();
+            const activeLinks = loginLinks.filter(link => 
+                link.isActive && new Date(link.expiryAt) > now
+            );
+
+            if (activeLinks.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">Belum ada link login aktif</p>';
+                return;
+            }
+
+            container.innerHTML = activeLinks.map(link => `
+                <div class="bg-white p-4 rounded-lg shadow-sm border fade-in">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-800">${link.employeeName}</h4>
+                            <p class="text-sm text-gray-600">WA: ${link.whatsappNumber}</p>
+                            <p class="text-xs text-gray-500">Dibuat: ${new Date(link.createdAt).toLocaleString('id-ID')}</p>
+                            <p class="text-xs text-gray-500">Berlaku sampai: ${new Date(link.expiryAt).toLocaleString('id-ID')}</p>
+                            <div class="mt-2">
+                                <div class="text-xs font-mono bg-gray-100 p-2 rounded break-all">${link.loginUrl}</div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-2 ml-4">
+                            <button onclick="copySpecificLink('${link.loginUrl}')" 
+                                    class="text-blue-600 hover:text-blue-800 text-xs px-2 py-1 border border-blue-300 rounded">
+                                📋 Salin
+                            </button>
+                            <button onclick="sendSpecificWhatsApp(${link.id})" 
+                                    class="text-green-600 hover:text-green-800 text-xs px-2 py-1 border border-green-300 rounded">
+                                📱 Kirim
+                            </button>
+                            <button onclick="deactivateLoginLink(${link.id})" 
+                                    class="text-red-600 hover:text-red-800 text-xs px-2 py-1 border border-red-300 rounded">
+                                🗑️ Hapus
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function copySpecificLink(url) {
+            navigator.clipboard.writeText(url).then(() => {
+                showMessage('Link berhasil disalin!', 'success');
+            }).catch(() => {
+                const textArea = document.createElement('textarea');
+                textArea.value = url;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showMessage('Link berhasil disalin!', 'success');
+            });
+        }
+
+        function sendSpecificWhatsApp(linkId) {
+            const link = loginLinks.find(l => l.id === linkId);
+            if (!link) {
+                showMessage('Link tidak ditemukan!', 'error');
+                return;
+            }
+
+            const message = `Halo ${link.employeeName},
+
+Berikut adalah link untuk mengakses sistem absensi CV ASBAJA:
+
+${link.loginUrl}
+
+Link ini berlaku sampai: ${new Date(link.expiryAt).toLocaleString('id-ID')}
+
+Silakan klik link di atas untuk melakukan absensi dan melihat slip gaji Anda.
+
+Terima kasih.
+
+---
+CV ASBAJA
+Sistem Absensi & Penggajian`;
+
+            const whatsappUrl = `https://wa.me/${link.whatsappNumber}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+            
+            showMessage('WhatsApp terbuka! Silakan kirim pesan.', 'success');
+        }
+
+        function deactivateLoginLink(linkId) {
+            if (confirm('Yakin ingin menghapus link login ini?')) {
+                const linkIndex = loginLinks.findIndex(l => l.id === linkId);
+                if (linkIndex !== -1) {
+                    loginLinks[linkIndex].isActive = false;
+                    autoSave();
+                    displayActiveLoginLinks();
+                    showMessage('Link login berhasil dihapus!', 'success');
+                }
+            }
+        }
+
+        function updateLoginKaryawanDropdowns() {
+            const select = document.getElementById('loginEmployee');
+            const currentValue = select.value;
+            
+            select.innerHTML = '<option value="">Pilih Karyawan</option>';
+            
+            employees.forEach(employee => {
+                const option = document.createElement('option');
+                option.value = employee.id;
+                option.textContent = employee.name;
+                select.appendChild(option);
+            });
+            
+            select.value = currentValue;
+        }
+
+        // Check for login token on page load
+        function checkLoginToken() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const loginToken = urlParams.get('login');
+            
+            if (loginToken) {
+                const loginLink = loginLinks.find(link => 
+                    link.token === loginToken && 
+                    link.isActive && 
+                    new Date(link.expiryAt) > new Date()
+                );
+                
+                if (loginLink) {
+                    // Valid login token - show employee portal
+                    showEmployeePortal(loginLink.employeeId);
+                } else {
+                    showMessage('Link login tidak valid atau sudah kedaluwarsa!', 'error');
+                }
+            }
+        }
+
+        function showEmployeePortal(employeeId) {
+            const employee = employees.find(emp => emp.id === employeeId);
+            if (!employee) {
+                showMessage('Data karyawan tidak ditemukan!', 'error');
+                return;
+            }
+
+            // Hide main app and show employee portal
+            document.getElementById('mainApp').style.display = 'none';
+            
+            // Create employee portal
+            const portalHtml = `
+                <div class="container mx-auto px-4 py-8 max-w-4xl">
+                    <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h1 class="text-2xl font-bold text-gray-800">Portal Karyawan - CV ASBAJA</h1>
+                                <p class="text-gray-600 mt-1">Selamat datang, ${employee.name}</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-lg font-semibold text-gray-700" id="portalCurrentDate"></div>
+                                <div class="text-xl font-bold text-blue-600" id="portalCurrentTime"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <!-- Quick Attendance -->
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">⏰ Absensi Cepat</h3>
+                            <div class="space-y-4">
+                                <button onclick="employeeClockIn(${employee.id})" 
+                                        class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                                    🟢 Absen Masuk
+                                </button>
+                                <button onclick="employeeClockOut(${employee.id})" 
+                                        class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                                    🔴 Absen Pulang
+                                </button>
+                            </div>
+                            <div id="employeeAttendanceStatus" class="mt-4"></div>
+                        </div>
+
+                        <!-- Employee Info -->
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">👤 Informasi Karyawan</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Nama:</span>
+                                    <span class="font-medium">${employee.name}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Divisi:</span>
+                                    <span class="font-medium">${employee.division}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Jam Kerja:</span>
+                                    <span class="font-medium">${formatTime(employee.workStartTime)} - ${formatTime(employee.workEndTime)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">📊 Riwayat Absensi Bulan Ini</h3>
+                        <div id="employeeAttendanceHistory"></div>
+                    </div>
+
+                    <div class="mt-6 text-center">
+                        <button onclick="backToMainApp()" 
+                                class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg">
+                            ← Kembali ke Admin
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.body.insertAdjacentHTML('beforeend', `<div id="employeePortal">${portalHtml}</div>`);
+            
+            // Update employee portal time
+            updateEmployeePortalTime();
+            setInterval(updateEmployeePortalTime, 1000);
+            
+            // Load employee attendance history
+            loadEmployeeAttendanceHistory(employeeId);
+            updateEmployeeAttendanceStatus(employeeId);
+        }
+
+        function updateEmployeePortalTime() {
+            const now = new Date();
+            const timeElement = document.getElementById('portalCurrentTime');
+            const dateElement = document.getElementById('portalCurrentDate');
+            
+            if (timeElement && dateElement) {
+                timeElement.textContent = now.toLocaleTimeString('id-ID');
+                dateElement.textContent = now.toLocaleDateString('id-ID', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+            }
+        }
+
+        function employeeClockIn(employeeId) {
+            const employee = employees.find(emp => emp.id === employeeId);
+            const now = new Date();
+            const currentTime = now.toTimeString().slice(0, 5);
+            const currentDate = now.toLocaleDateString('id-ID');
+
+            // Check if already clocked in today
+            const existingRecord = attendanceRecords.find(record => 
+                record.employeeId === employeeId && 
+                record.date === currentDate && 
+                record.clockIn
+            );
+
+            if (existingRecord) {
+                alert('Anda sudah absen masuk hari ini!');
+                return;
+            }
+
+            // Calculate lateness
+            const scheduledStart = new Date(`2000-01-01 ${employee.workStartTime}`);
+            const actualStart = new Date(`2000-01-01 ${currentTime}`);
+            const lateMinutes = Math.max(0, (actualStart - scheduledStart) / (1000 * 60));
+
+            const attendance = {
+                id: attendanceId++,
+                employeeId: employeeId,
+                employeeName: employee.name,
+                date: currentDate,
+                clockIn: currentTime,
+                clockOut: null,
+                lateMinutes: Math.round(lateMinutes),
+                overtimeMinutes: 0,
+                workingMinutes: 0
+            };
+
+            attendanceRecords.push(attendance);
+            autoSave();
+            
+            updateEmployeeAttendanceStatus(employeeId);
+            loadEmployeeAttendanceHistory(employeeId);
+            alert('Absen masuk berhasil!');
+        }
+
+        function employeeClockOut(employeeId) {
+            const employee = employees.find(emp => emp.id === employeeId);
+            const now = new Date();
+            const currentTime = now.toTimeString().slice(0, 5);
+            const currentDate = now.toLocaleDateString('id-ID');
+
+            // Find today's attendance record
+            const attendanceIndex = attendanceRecords.findIndex(record => 
+                record.employeeId === employeeId && 
+                record.date === currentDate && 
+                record.clockIn && 
+                !record.clockOut
+            );
+
+            if (attendanceIndex === -1) {
+                alert('Anda belum absen masuk atau sudah absen pulang!');
+                return;
+            }
+
+            const attendance = attendanceRecords[attendanceIndex];
+            attendance.clockOut = currentTime;
+
+            // Calculate working minutes
+            attendance.workingMinutes = calculateTimeDifference(attendance.clockIn, attendance.clockOut);
+
+            // Calculate overtime
+            const scheduledEnd = new Date(`2000-01-01 ${employee.workEndTime}`);
+            const actualEnd = new Date(`2000-01-01 ${currentTime}`);
+            const overtimeMinutes = Math.max(0, (actualEnd - scheduledEnd) / (1000 * 60));
+            attendance.overtimeMinutes = Math.round(overtimeMinutes);
+
+            attendanceRecords[attendanceIndex] = attendance;
+            autoSave();
+            
+            updateEmployeeAttendanceStatus(employeeId);
+            loadEmployeeAttendanceHistory(employeeId);
+            alert('Absen pulang berhasil!');
+        }
+
+        function updateEmployeeAttendanceStatus(employeeId) {
+            const container = document.getElementById('employeeAttendanceStatus');
+            if (!container) return;
+
+            const today = new Date().toLocaleDateString('id-ID');
+            const todayRecord = attendanceRecords.find(record => 
+                record.employeeId === employeeId && record.date === today
+            );
+
+            if (!todayRecord) {
+                container.innerHTML = '<p class="text-gray-500 text-sm">Belum absen hari ini</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="bg-blue-50 p-3 rounded border">
+                    <p class="text-sm font-medium text-blue-800">Status Hari Ini:</p>
+                    <p class="text-sm">Masuk: ${todayRecord.clockIn ? formatTime(todayRecord.clockIn) : '-'}</p>
+                    <p class="text-sm">Pulang: ${todayRecord.clockOut ? formatTime(todayRecord.clockOut) : '-'}</p>
+                    ${todayRecord.lateMinutes > 0 ? `<p class="text-sm text-red-600">Terlambat: ${todayRecord.lateMinutes} menit</p>` : ''}
+                </div>
+            `;
+        }
+
+        function loadEmployeeAttendanceHistory(employeeId) {
+            const container = document.getElementById('employeeAttendanceHistory');
+            if (!container) return;
+
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            
+            const monthRecords = attendanceRecords.filter(record => {
+                const recordDate = new Date(record.date.split('/').reverse().join('-'));
+                return record.employeeId === employeeId && 
+                       recordDate.getMonth() === currentMonth && 
+                       recordDate.getFullYear() === currentYear;
+            });
+
+            if (monthRecords.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">Belum ada data absensi bulan ini</p>';
+                return;
+            }
+
+            const sortedRecords = monthRecords.sort((a, b) => new Date(b.date.split('/').reverse().join('-')) - new Date(a.date.split('/').reverse().join('-')));
+
+            container.innerHTML = `
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="px-3 py-2 text-left">Tanggal</th>
+                                <th class="px-3 py-2 text-left">Masuk</th>
+                                <th class="px-3 py-2 text-left">Pulang</th>
+                                <th class="px-3 py-2 text-left">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${sortedRecords.map(record => `
+                                <tr class="border-b">
+                                    <td class="px-3 py-2">${record.date}</td>
+                                    <td class="px-3 py-2">${record.clockIn ? formatTime(record.clockIn) : '-'}</td>
+                                    <td class="px-3 py-2">${record.clockOut ? formatTime(record.clockOut) : '-'}</td>
+                                    <td class="px-3 py-2">
+                                        ${record.clockOut ? 
+                                            '<span class="text-green-600">Selesai</span>' : 
+                                            '<span class="text-yellow-600">Sedang Kerja</span>'
+                                        }
+                                        ${record.lateMinutes > 0 ? 
+                                            `<br><span class="text-red-600 text-xs">Terlambat ${record.lateMinutes}m</span>` : 
+                                            ''
+                                        }
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function backToMainApp() {
+            const portal = document.getElementById('employeePortal');
+            if (portal) {
+                portal.remove();
+            }
+            document.getElementById('mainApp').style.display = 'block';
+            
+            // Clear URL parameters
+            const url = new URL(window.location);
+            url.searchParams.delete('login');
+            window.history.replaceState({}, document.title, url);
+        }
+
+        // Initialize application
+        function init() {
+            console.log('Initializing CV ASBAJA Payroll System...');
+            
+            // Load data from browser storage
+            loadData();
+            
+            // Check for login token first
+            checkLoginToken();
+            
+            // Start time updates
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            // Auto-save every 30 seconds as backup
+            setInterval(autoSave, 30000);
+            
+            // Initialize displays and dropdowns
+            displayEmployees();
+            displayTodayAttendance();
+            displayKasbonList();
+            updateEmployeeDropdowns();
+            updateDivisionDropdown();
+            
+            // Show welcome message
+            showMessage('Sistem siap digunakan!', 'success');
+            
+            console.log('System initialized successfully');
+            console.log('Data loaded - Employees:', employees.length, 'Attendance:', attendanceRecords.length);
+        }
+
+        // Start application
+        init();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'989ddc82c47c445e',t:'MTc1OTY3NzE5MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
